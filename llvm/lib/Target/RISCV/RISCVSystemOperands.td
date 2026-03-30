@@ -425,3 +425,36 @@ def : SysReg<"vsiph", 0x254>;
 //===-----------------------------------------------
 
 def : SysReg<"jvt", 0x017>;
+
+//===----------------------------------------------------------------------===//
+// DASICS CSRs
+//===----------------------------------------------------------------------===//
+
+// S-mode memory-bound CSRs
+def : SysReg<"dsmcfg", 0xBC0>;
+def : SysReg<"dsmbound0", 0xBC2>;
+def : SysReg<"dsmbound1", 0xBC3>;
+
+// U-mode memory-bound CSRs
+def : SysReg<"dumcfg", 0x9E0>;
+def : SysReg<"dumbound0", 0x9E2>;
+def : SysReg<"dumbound1", 0x9E3>;
+
+// Library-bound CSRs
+def : SysReg<"dlcfg", 0x880>;
+
+// dlbound0-dlbound31 at 0x890-0x8AF
+foreach i = 0...31 in
+  def : SysReg<"dlbound"#i, !add(0x890, i)>;
+
+// Jump-bound CSRs: djbound0-djbound7 at 0x8C0-0x8C7
+foreach i = 0...7 in
+  def : SysReg<"djbound"#i, !add(0x8C0, i)>;
+
+def : SysReg<"djcfg", 0x8C8>;
+
+// DASICS call/return CSRs
+def : SysReg<"dmaincall", 0x8B0>;
+def : SysReg<"dretpc", 0x8B1>;
+def : SysReg<"dretpcactz", 0x8B2>;
+def : SysReg<"dfreason", 0x8B3>;

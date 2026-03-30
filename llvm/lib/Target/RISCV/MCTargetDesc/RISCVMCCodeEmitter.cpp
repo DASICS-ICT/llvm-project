@@ -132,6 +132,9 @@ void RISCVMCCodeEmitter::expandFunctionCall(const MCInst &MI,
   } else if (MI.getOpcode() == RISCV::PseudoCALL) {
     Func = MI.getOperand(0);
     Ra = RISCV::X1;
+  } else if (MI.getOpcode() == RISCV::PseudoDASICSCALL) {
+    Func = MI.getOperand(0);
+    Ra = RISCV::X1;
   } else if (MI.getOpcode() == RISCV::PseudoJump) {
     Func = MI.getOperand(1);
     Ra = MI.getOperand(0).getReg();
@@ -147,8 +150,20 @@ void RISCVMCCodeEmitter::expandFunctionCall(const MCInst &MI,
   Binary = getBinaryCodeForInstr(TmpInst, Fixups, STI);
   support::endian::write(CB, Binary, llvm::endianness::little);
 
-  if (MI.getOpcode() == RISCV::PseudoTAIL ||
-      MI.getOpcode() == RISCV::PseudoJump)
+  // For PseudoDASICSCALL, suppress any R_RISCV_RELAX fixup that was just
+  // emitted for the AUIPC—the linker cannot relax auipc+dasicscall.jr.
+  if (MI.getOpcode() == RISCV::PseudoDASICSCALL) {
+    while (!Fixups.empty() &&
+           Fixups.back().getKind() == MCFixupKind(RISCV::fixup_riscv_relax))
+      Fixups.pop_back();
+  }
+
+  if (MI.getOpcode() == RISCV::PseudoDASICSCALL)
+    // Emit DASICSCALL_JR Ra, Ra, 0
+    TmpInst = MCInstBuilder(RISCV::DASICSCALL_JR)
+        .addReg(Ra).addReg(Ra).addImm(0);
+  else if (MI.getOpcode() == RISCV::PseudoTAIL ||
+           MI.getOpcode() == RISCV::PseudoJump)
     // Emit JALR X0, Ra, 0
     TmpInst = MCInstBuilder(RISCV::JALR).addReg(RISCV::X0).addReg(Ra).addImm(0);
   else
@@ -311,6 +326,7 @@ void RISCVMCCodeEmitter::encodeInstruction(const MCInst &MI,
   case RISCV::PseudoCALL:
   case RISCV::PseudoTAIL:
   case RISCV::PseudoJump:
+  case RISCV::PseudoDASICSCALL:
     expandFunctionCall(MI, CB, Fixups, STI);
     MCNumEmitted += 2;
     return;

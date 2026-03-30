@@ -89,6 +89,7 @@ def : SysReg<"uepc", 0x041>;
 def : SysReg<"ucause", 0x042>;
 def : SysReg<"utval", 0x043>;
 def : SysReg<"uip", 0x044>;
+def : SysReg<"utimecmp", 0x045>;
 
 //===----------------------------------------------------------------------===//
 // User Counter/Timers

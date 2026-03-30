@@ -6047,6 +6047,24 @@ bool Sema::CheckRISCVBuiltinFunctionCall(const TargetInfo &TI,
   case RISCVVector::BI__builtin_rvv_vfwnmsac_vv_rm_mu:
   case RISCVVector::BI__builtin_rvv_vfwnmsac_vf_rm_mu:
     return SemaBuiltinConstantArgRange(TheCall, 4, 0, 4);
+  case RISCV::BI__builtin_dasicscall: {
+    if (checkArgCountAtLeast(*this, TheCall, 1))
+      return true;
+
+    Expr *FnArg = TheCall->getArg(0);
+    ExprResult FnArgResult = DefaultFunctionArrayLvalueConversion(FnArg);
+    if (FnArgResult.isInvalid())
+      return true;
+    FnArg = FnArgResult.get();
+    QualType FnTy = FnArg->getType();
+    if (!FnTy->isPointerType() && !FnTy->isFunctionType()) {
+      Diag(FnArg->getBeginLoc(), diag::err_typecheck_call_not_function)
+          << FnTy << FnArg->getSourceRange();
+      return true;
+    }
+    TheCall->setArg(0, FnArg);
+    return false;
+  }
   case RISCV::BI__builtin_riscv_ntl_load:
   case RISCV::BI__builtin_riscv_ntl_store:
     DeclRefExpr *DRE =

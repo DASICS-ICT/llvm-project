@@ -21116,6 +21116,29 @@ Value *CodeGenFunction::EmitRISCVBuiltinExpr(unsigned BuiltinID,
   if (BuiltinID == RISCV::BI__builtin_riscv_ntl_store)
     ICEArguments |= (1 << 2);
 
+  // DASICS domain-crossing call: emit a real CallInst with custom CC rather
+  // than an intrinsic, so the standard calling convention machinery handles
+  // argument placement and return value extraction.
+  if (BuiltinID == RISCV::BI__builtin_dasicscall) {
+    Value *FnPtr = EmitScalarExpr(E->getArg(0));
+
+    SmallVector<Value *, 8> Args;
+    SmallVector<llvm::Type *, 8> ArgTypes;
+    for (unsigned i = 1, e = E->getNumArgs(); i != e; ++i) {
+      Value *Arg = EmitScalarExpr(E->getArg(i));
+      Args.push_back(Arg);
+      ArgTypes.push_back(Arg->getType());
+    }
+
+    llvm::Type *RetTy = VoidPtrTy;
+    llvm::FunctionType *FTy = llvm::FunctionType::get(RetTy, ArgTypes, false);
+
+    CallInst *CI = Builder.CreateCall(FTy, FnPtr, Args);
+    CI->setCallingConv(llvm::CallingConv::RISCV_DasicsCall);
+
+    return CI;
+  }
+
   for (unsigned i = 0, e = E->getNumArgs(); i != e; i++) {
     // Handle aggregate argument, namely RVV tuple types in segment load/store
     if (hasAggregateEvaluationKind(E->getArg(i)->getType())) {

@@ -42,3 +42,19 @@ let isCall = 1, Defs = [X1],
     hasSideEffects = 0, mayLoad = 0, mayStore = 0 in
 def PseudoDASICSCALLIndirect : Pseudo<(outs), (ins GPRJALR:$rs1), []>,
                                PseudoInstExpansion<(DASICSCALL_JR X1, GPR:$rs1, 0)>;
+
+//===----------------------------------------------------------------------===//
+// DASICSCALL SelectionDAG node and patterns
+//===----------------------------------------------------------------------===//
+
+def riscv_dasicscall : SDNode<"RISCVISD::DASICSCALL", SDT_RISCVCall,
+                              [SDNPHasChain, SDNPOptInGlue, SDNPOutGlue,
+                               SDNPVariadic]>;
+
+def : Pat<(riscv_dasicscall tglobaladdr:$func),
+          (PseudoDASICSCALL tglobaladdr:$func)>;
+def : Pat<(riscv_dasicscall texternalsym:$func),
+          (PseudoDASICSCALL texternalsym:$func)>;
+
+def : Pat<(riscv_dasicscall GPRJALR:$rs1),
+          (PseudoDASICSCALLIndirect GPRJALR:$rs1)>;

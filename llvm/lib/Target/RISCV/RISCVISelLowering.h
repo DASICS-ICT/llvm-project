@@ -34,6 +34,9 @@ enum NodeType : unsigned {
   SRET_GLUE,
   MRET_GLUE,
   CALL,
+  // DASICS domain-crossing call; same operands as CALL but selected to
+  // PseudoDASICSCALL / PseudoDASICSCALLIndirect.
+  DASICSCALL,
   /// Select with condition operator - This selects between a true value and
   /// a false value (ops #3 and #4) based on the boolean result of comparing
   /// the lhs and rhs (ops #0 and #1) of a conditional expression with the

@@ -79,6 +79,18 @@ def SysRegFRM    : SysReg<"frm", 0x002>;
 def SysRegFCSR   : SysReg<"fcsr", 0x003>;
 
 //===----------------------------------------------------------------------===//
+// User Trap Setup / Handling (N extension)
+//===----------------------------------------------------------------------===//
+def : SysReg<"ustatus", 0x000>;
+def : SysReg<"uie", 0x004>;
+def : SysReg<"utvec", 0x005>;
+def : SysReg<"uscratch", 0x040>;
+def : SysReg<"uepc", 0x041>;
+def : SysReg<"ucause", 0x042>;
+def : SysReg<"utval", 0x043>;
+def : SysReg<"uip", 0x044>;
+
+//===----------------------------------------------------------------------===//
 // User Counter/Timers
 //===----------------------------------------------------------------------===//
 def CYCLE   : SysReg<"cycle", 0xC00>;

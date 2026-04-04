@@ -1150,6 +1150,10 @@ def warn_pragma_invalid_argument : Warning<
 
 def err_pragma_misplaced_in_decl : Error<"this pragma cannot appear in %0 declaration">;
 
+// '#pragma untrusted_compartment' (DASICS) related errors
+def err_pragma_dasics_compartment_eol : Error<
+  "extra tokens at end of '#pragma untrusted_compartment'">;
+
 // '#pragma clang section' related errors
 def err_pragma_expected_clang_section_name : Error<
   "expected one of [bss|data|rodata|text|relro] section kind in '#pragma %0'">;

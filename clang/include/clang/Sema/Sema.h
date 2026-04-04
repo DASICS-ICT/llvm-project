@@ -11035,6 +11035,12 @@ public:
                             SourceLocation WeakNameLoc,
                             SourceLocation AliasNameLoc);
 
+  /// ActOnPragmaDASICSUntrustedCompartment - Called on well formed
+  /// \#pragma untrusted_compartment.  D is the declaration that follows
+  /// the pragma (may be null if pragma is at end of file).
+  void ActOnPragmaDASICSUntrustedCompartment(SourceLocation PragmaLoc,
+                                             Decl *D);
+
   /// ActOnPragmaFPContract - Called on well formed
   /// \#pragma {STDC,OPENCL} FP_CONTRACT and
   /// \#pragma clang fp contract

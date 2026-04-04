@@ -80,6 +80,13 @@ struct PragmaWeakHandler : public PragmaHandler {
                     Token &FirstToken) override;
 };
 
+struct PragmaDASICSUntrustedCompartmentHandler : public PragmaHandler {
+  explicit PragmaDASICSUntrustedCompartmentHandler()
+      : PragmaHandler("untrusted_compartment") {}
+  void HandlePragma(Preprocessor &PP, PragmaIntroducer Introducer,
+                    Token &FirstToken) override;
+};
+
 struct PragmaRedefineExtnameHandler : public PragmaHandler {
   explicit PragmaRedefineExtnameHandler() : PragmaHandler("redefine_extname") {}
   void HandlePragma(Preprocessor &PP, PragmaIntroducer Introducer,
@@ -564,6 +571,10 @@ void Parser::initializePragmaHandlers() {
   if (getTargetInfo().getTriple().isRISCV()) {
     RISCVPragmaHandler = std::make_unique<PragmaRISCVHandler>(Actions);
     PP.AddPragmaHandler("clang", RISCVPragmaHandler.get());
+
+    DASICSCompartmentHandler =
+        std::make_unique<PragmaDASICSUntrustedCompartmentHandler>();
+    PP.AddPragmaHandler(DASICSCompartmentHandler.get());
   }
 }
 
@@ -698,6 +709,9 @@ void Parser::resetPragmaHandlers() {
   if (getTargetInfo().getTriple().isRISCV()) {
     PP.RemovePragmaHandler("clang", RISCVPragmaHandler.get());
     RISCVPragmaHandler.reset();
+
+    PP.RemovePragmaHandler(DASICSCompartmentHandler.get());
+    DASICSCompartmentHandler.reset();
   }
 }
 
@@ -2558,6 +2572,28 @@ void PragmaWeakHandler::HandlePragma(Preprocessor &PP,
     PP.EnterTokenStream(Toks, /*DisableMacroExpansion=*/true,
                         /*IsReinject=*/false);
   }
+}
+
+// #pragma untrusted_compartment
+void PragmaDASICSUntrustedCompartmentHandler::HandlePragma(
+    Preprocessor &PP, PragmaIntroducer Introducer, Token &FirstToken) {
+  SourceLocation PragmaLoc = FirstToken.getLocation();
+
+  Token Tok;
+  PP.Lex(Tok);
+  if (Tok.isNot(tok::eod)) {
+    PP.Diag(Tok.getLocation(), diag::err_pragma_dasics_compartment_eol);
+    return;
+  }
+
+  MutableArrayRef<Token> Toks(
+      PP.getPreprocessorAllocator().Allocate<Token>(1), 1);
+  Toks[0].startToken();
+  Toks[0].setKind(tok::annot_pragma_dasics_compartment);
+  Toks[0].setLocation(PragmaLoc);
+  Toks[0].setAnnotationEndLoc(PragmaLoc);
+  PP.EnterTokenStream(Toks, /*DisableMacroExpansion=*/true,
+                      /*IsReinject=*/false);
 }
 
 // #pragma redefine_extname identifier identifier

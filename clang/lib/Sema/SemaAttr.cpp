@@ -1094,6 +1094,20 @@ void Sema::ActOnPragmaAttributePop(SourceLocation PragmaLoc,
     Diag(PragmaLoc, diag::err_pragma_attribute_stack_mismatch) << 1;
 }
 
+void Sema::ActOnPragmaDASICSUntrustedCompartment(SourceLocation PragmaLoc,
+                                                 Decl *D) {
+  if (!D) {
+    Diag(PragmaLoc, diag::warn_pragma_dasics_compartment_not_consumed);
+    return;
+  }
+  if (auto *FD = dyn_cast<FunctionDecl>(D)) {
+    FD->addAttr(DASICSUntrustedCompartmentAttr::CreateImplicit(Context,
+                                                               PragmaLoc));
+  } else {
+    Diag(PragmaLoc, diag::err_pragma_dasics_compartment_not_function);
+  }
+}
+
 void Sema::AddPragmaAttributes(Scope *S, Decl *D) {
   if (PragmaAttributeStack.empty())
     return;

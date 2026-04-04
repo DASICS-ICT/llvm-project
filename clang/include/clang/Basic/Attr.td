@@ -2812,6 +2812,13 @@ def PragmaClangTextSection : InheritableAttr {
   let Documentation = [InternalOnly];
 }
 
+def DASICSUntrustedCompartment : InheritableAttr {
+  // Created by #pragma untrusted_compartment; no user-facing spelling.
+  let Spellings = [];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  let Documentation = [InternalOnly];
+}
+
 def CodeModel : InheritableAttr, TargetSpecificAttr<TargetLoongArch> {
   let Spellings = [GCC<"model">];
   let Args = [EnumArgument<"Model", "llvm::CodeModel::Model",

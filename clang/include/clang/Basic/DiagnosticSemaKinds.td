@@ -1107,6 +1107,13 @@ def err_pragma_attr_attr_no_push : Error<
   "'#pragma clang attribute' attribute with no matching "
   "'#pragma clang attribute push'">;
 
+// '#pragma untrusted_compartment' (DASICS) related diagnostics
+def err_pragma_dasics_compartment_not_function : Error<
+  "'#pragma untrusted_compartment' can only be applied to a function declaration">;
+def warn_pragma_dasics_compartment_not_consumed : Warning<
+  "'#pragma untrusted_compartment' was not followed by a declaration">,
+  InGroup<DiagGroup<"dasics-pragma">>;
+
 /// Objective-C parser diagnostics
 def err_duplicate_class_def : Error<
   "duplicate interface definition for class %0">;

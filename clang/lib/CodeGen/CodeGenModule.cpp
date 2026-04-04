@@ -2665,6 +2665,9 @@ void CodeGenModule::setNonAliasAttributes(GlobalDecl GD,
       if (auto *SA = D->getAttr<PragmaClangTextSectionAttr>())
         if (!D->getAttr<SectionAttr>())
           F->addFnAttr("implicit-section-name", SA->getName());
+      if (D->hasAttr<DASICSUntrustedCompartmentAttr>())
+        F->setMetadata("dasics.compartment",
+                       llvm::MDNode::get(F->getContext(), {}));
 
       llvm::AttrBuilder Attrs(F->getContext());
       if (GetCPUAndFeaturesAttributes(GD, Attrs)) {

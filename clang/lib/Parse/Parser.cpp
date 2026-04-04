@@ -833,6 +833,15 @@ Parser::ParseExternalDeclaration(ParsedAttributes &Attrs,
   case tok::annot_pragma_weak:
     HandlePragmaWeak();
     return nullptr;
+  case tok::annot_pragma_dasics_compartment: {
+    SourceLocation PragmaLoc = ConsumeAnnotationToken();
+    DeclGroupPtrTy Result = ParseExternalDeclaration(Attrs, DeclSpecAttrs);
+    Decl *D = nullptr;
+    if (Result && !Result.get().isNull())
+      D = *Result.get().begin();
+    Actions.ActOnPragmaDASICSUntrustedCompartment(PragmaLoc, D);
+    return Result;
+  }
   case tok::annot_pragma_weakalias:
     HandlePragmaWeakAlias();
     return nullptr;
